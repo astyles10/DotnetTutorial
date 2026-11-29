@@ -44,6 +44,7 @@ class JobsWebApi
       _webApi.MapOpenApi(); // Still need to look at OpenAPI..
     }
     _webApi.UseHttpsRedirection();
+    // _webApi.UseAuthentication(); TODO: I think now is when the API should be migrated to MVC
   }
 
   public record CreateJobRequest(string Site, JobStatus Status);

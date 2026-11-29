@@ -1,0 +1,9 @@
+Project only needs to be simple, but should fill out the following (not in order):
+1. API Authentication
+2. Enforce HTTPS
+3. Introduce user accounts
+4. Implement user authorization
+5. Create PWA (PWA is just a web based cross compatible applcation, e.g. Electron App, CEF)
+
+https://learn.microsoft.com/en-us/aspnet/web-api/overview/security/authentication-and-authorization-in-aspnet-web-api
+https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/
