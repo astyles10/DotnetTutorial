@@ -45,6 +45,7 @@ class JobsWebApi
     }
     _webApi.UseHttpsRedirection();
     // _webApi.UseAuthentication(); TODO: I think now is when the API should be migrated to MVC
+    _webApi.UseRouting();
   }
 
   public record CreateJobRequest(string Site, JobStatus Status);
@@ -52,11 +53,32 @@ class JobsWebApi
   private void SetupApiEndpoints() // How extensible/configurable should this be?
   // Could inherit from a Web API base class instead with a protected ConfigureWebApiEndpoint(struct ApiEndpoint) function
   {
+    // Middleware example: inspecting an endpoint
+    // _webApi.Use(async (context, next) =>
+    // {
+    //   Console.WriteLine($"Context data type = {context.ToString()}");
+    //   Console.WriteLine($" next data type = {next.ToString()}");
+    //   var currentEndpoint = context.GetEndpoint();
+    //   if (currentEndpoint == null)
+    //   {
+    //     await next(context);
+    //     return;
+    //   }
+    //   Console.WriteLine($"Endpoint: {currentEndpoint.DisplayName}");
+    //   foreach (var metadata in currentEndpoint.Metadata)
+    //   {
+    //     Console.WriteLine($"Metadata: {metadata}");
+    //   }
+    //   await next(context);
+    // });
+
+    _webApi.Use(ParseMetadata); // Figure out why this not working
+
     // What is the '?' actually doing?
     // A: Similar syntax to Javascript where the succeeding calls will only be invoked if the object is not null
     _webApi?.MapGet("/api/jobs/sites/{site}", (string site) =>
     {
-      Job job = jobsDatabase.GetJobStatusForSite(site);
+      Models.Job job = jobsDatabase.GetJobStatusForSite(site);
       return job;
     }).WithName("GetApiJobs");
 
@@ -65,7 +87,7 @@ class JobsWebApi
     {
       // How get json data?
       Console.WriteLine("Got a POST request wow");
-      Job job = new()
+      Models.Job job = new()
       {
         Id = Guid.NewGuid(),
         Site = req.Site,
@@ -80,6 +102,22 @@ class JobsWebApi
       return Results.BadRequest("Failed to create new job.");
     })
     .WithName("PostApiJobs");
+  }
+
+  private static async void ParseMetadata(HttpContext context, RequestDelegate next)
+  {
+    var currentEndpoint = context.GetEndpoint();
+    if (currentEndpoint == null)
+    {
+      await next(context);
+      return;
+    }
+    Console.WriteLine($"Endpoint: {currentEndpoint.DisplayName}");
+    foreach (var metadata in currentEndpoint.Metadata)
+    {
+      Console.WriteLine($"Metadata: {metadata}");
+    }
+    await next(context);
   }
 
   // TODO: Make this async/separate thread with condition variable

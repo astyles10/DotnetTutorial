@@ -30,7 +30,7 @@ class JobDbSeeder
     foreach (var site in _siteLocations)
     {
       Random rng = new();
-      Job job = new()
+      Models.Job job = new()
       {
         Id = Guid.NewGuid(),
         Site = site,

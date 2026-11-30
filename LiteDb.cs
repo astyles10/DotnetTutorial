@@ -50,7 +50,7 @@ namespace CSharpTutorial
       command.ExecuteNonQuery();
     }
 
-    public bool InsertNewJob(Job job)
+    public bool InsertNewJob(Models.Job job)
     {
       SqliteCommand insertCommand = _database.CreateCommand();
       // The Job ID guid could be called a transaction ID instead..
@@ -86,7 +86,7 @@ namespace CSharpTutorial
       }
     }
 
-    public Job GetJobStatusForSite(string site)
+    public Models.Job GetJobStatusForSite(string site)
     {
       SqliteCommand command = _database.CreateCommand();
       command.CommandText = """
@@ -102,7 +102,7 @@ namespace CSharpTutorial
         var status = (JobStatus)reader.GetInt64(1);
         var updatedAt = reader.GetString(2);
         Console.WriteLine($"{site} Id: {jobId} has status '{status}', last updated {updatedAt}");
-        Job job = new()
+        Models.Job job = new()
         {
           Id = new Guid(jobId),
           Site = site,

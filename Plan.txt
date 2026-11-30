@@ -1,4 +1,8 @@
 Project only needs to be simple, but should fill out the following (not in order):
+
+0. Migrate to MVC architecture
+
+
 1. API Authentication
 2. Enforce HTTPS
 3. Introduce user accounts
