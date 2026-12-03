@@ -9,19 +9,15 @@ namespace CSharpTutorial;
 class JobsWebApi
 {
   public record CreateJobRequest(string Site, JobStatus Status);
-  private WebApplication _webApi = WebApplication.Create();
+  private readonly WebApplication _webApi;
   private readonly JobsDatabase jobsDatabase;
-  // private string HostAddress { get; set; } = "";
-  // private UInt16 Port { get; set; } = 0;
   public bool Running { get; set; } = false;
   public bool Initialised { get; private set; } = false;
 
-  public JobsWebApi(ref JobsDatabase database)
+  public JobsWebApi(ref JobsDatabase database, ref WebApplication webapp)
   {
     jobsDatabase = database;
-    // Move to a seperate function to allow configuring multiple interfaces.
-    // HostAddress = hostAddress;
-    // Port = port;
+    _webApi = webapp;
   }
 
   public void Initialise()
@@ -34,10 +30,7 @@ class JobsWebApi
 
   private void BuildWebApi()
   {
-    WebApplicationBuilder builder = WebApplication.CreateBuilder();
-    builder.Services.AddOpenApi();
-    // builder.Services.AddControllersWithViews()
-    _webApi = builder.Build();
+
   }
 
   private void ConfigureWebApi()
@@ -47,7 +40,6 @@ class JobsWebApi
       _webApi.MapOpenApi(); // Still need to look at OpenAPI..
     }
     _webApi.UseHttpsRedirection();
-    // _webApi.UseAuthentication(); TODO: I think now is when the API should be migrated to MVC
     _webApi.UseRouting();
   }
 
@@ -106,9 +98,4 @@ class JobsWebApi
     await next(context);
   }
 
-  // TODO: Make this async/separate thread with condition variable
-  public void Run()
-  {
-    _webApi.Run();
-  }
 }

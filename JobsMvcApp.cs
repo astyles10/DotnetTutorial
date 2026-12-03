@@ -5,16 +5,14 @@ namespace CSharpTutorial;
 
 public class JobsMvcApp
 {
-  private WebApplication _mvcWebApp;
-  public JobsMvcApp()
+  private readonly WebApplication _mvcWebApp;
+  public JobsMvcApp(ref WebApplication webApp)
   {
+    _mvcWebApp = webApp;
   }
 
   public void Initialise()
   {
-    var builder = WebApplication.CreateBuilder();
-    builder.Services.AddControllersWithViews();
-    _mvcWebApp = builder.Build();
     ConfigureMiddleware();
     MapRoutes();
   }

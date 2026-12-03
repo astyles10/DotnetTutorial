@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authentication;
 using TestAttributes;
 
 namespace CSharpTutorial;
@@ -13,8 +14,8 @@ class Program
   // The C++ equivalent for this is typedef std::function<int>(void) cbFunctionType;
   public delegate int PostHandler();
   private static JobsDatabase _jobsDatabase = new();
-  private readonly static JobsWebApi _jobsApi = new(ref _jobsDatabase);
-  private readonly static JobsMvcApp _mvcApp = new();
+  // private readonly static JobsWebApi _jobsApi = new(ref _jobsDatabase);
+  // private readonly static JobsMvcApp _mvcApp = new();
 
   static void Main(string[] args)
   {
@@ -37,13 +38,20 @@ class Program
     }
 
     ParseCommandLineArgs(ref args);
-    // Next steps: Extend the Web API and integrate it with the database
-    // Create a simple Web UI to interact with the API. There's probably some .NET MVC thing to use
-    // Probably extend and modify the database
-    // _jobsApi.Initialise();
-    // _jobsApi.Run();
-    _mvcApp.Initialise();
-    _mvcApp.Run();
+
+    // This needs to be cleaned up - look at potential solutions to apply builder properties
+    // Thinking attributes could be applied to a custom WebApplicationBuilder, or something like that
+    WebApplicationBuilder builder = WebApplication.CreateBuilder();
+    builder.Services.AddOpenApi();
+    builder.Services.AddControllersWithViews();
+    WebApplication webApp = builder.Build();
+    JobsWebApi jobsApi = new(ref _jobsDatabase, ref webApp);
+    JobsMvcApp mvcApp = new(ref webApp);
+
+    jobsApi.Initialise();
+    mvcApp.Initialise();
+
+    webApp.Run();
 
     // Can also just pass a function directly
     // Ctrl+C signal closes an application gracefully (at least in this instance)

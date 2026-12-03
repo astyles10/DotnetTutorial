@@ -111,7 +111,7 @@ namespace CSharpTutorial
         };
         return job;
       }
-      return default;
+      return new();
     }
   }
 }
