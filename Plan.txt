@@ -1,7 +1,11 @@
 Project only needs to be simple, but should fill out the following (not in order):
 
 0. Migrate to MVC architecture
-
+ - Half finished; scaffolding completed but not integrating with the database or anything.
+ - Keep the API running under /api.
+ - Fix the compiler/runtime warnings; port 5085 is being overridden by 5050. Just choose one
+ - Maybe the API and MVC web apps can be configured from the same WebApplication object?
+ - If separate WebApplication objects are needed, implement async Run() calls for the API and MVC.
 
 1. API Authentication
 2. Enforce HTTPS

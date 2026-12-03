@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -7,6 +8,7 @@ namespace CSharpTutorial;
 
 class JobsWebApi
 {
+  public record CreateJobRequest(string Site, JobStatus Status);
   private WebApplication _webApi = WebApplication.Create();
   private readonly JobsDatabase jobsDatabase;
   // private string HostAddress { get; set; } = "";
@@ -34,6 +36,7 @@ class JobsWebApi
   {
     WebApplicationBuilder builder = WebApplication.CreateBuilder();
     builder.Services.AddOpenApi();
+    // builder.Services.AddControllersWithViews()
     _webApi = builder.Build();
   }
 
@@ -48,44 +51,29 @@ class JobsWebApi
     _webApi.UseRouting();
   }
 
-  public record CreateJobRequest(string Site, JobStatus Status);
-
   private void SetupApiEndpoints() // How extensible/configurable should this be?
   // Could inherit from a Web API base class instead with a protected ConfigureWebApiEndpoint(struct ApiEndpoint) function
   {
-    // Middleware example: inspecting an endpoint
-    // _webApi.Use(async (context, next) =>
-    // {
-    //   Console.WriteLine($"Context data type = {context.ToString()}");
-    //   Console.WriteLine($" next data type = {next.ToString()}");
-    //   var currentEndpoint = context.GetEndpoint();
-    //   if (currentEndpoint == null)
-    //   {
-    //     await next(context);
-    //     return;
-    //   }
-    //   Console.WriteLine($"Endpoint: {currentEndpoint.DisplayName}");
-    //   foreach (var metadata in currentEndpoint.Metadata)
-    //   {
-    //     Console.WriteLine($"Metadata: {metadata}");
-    //   }
-    //   await next(context);
-    // });
-
-    _webApi.Use(ParseMetadata); // Figure out why this not working
-
+    _webApi.Use(async (context, next) => ParseMetadata(context, next));
     // What is the '?' actually doing?
     // A: Similar syntax to Javascript where the succeeding calls will only be invoked if the object is not null
     _webApi?.MapGet("/api/jobs/sites/{site}", (string site) =>
     {
       Models.Job job = jobsDatabase.GetJobStatusForSite(site);
+      Console.WriteLine($"Got site request {site}");
       return job;
     }).WithName("GetApiJobs");
 
-    // 
-    _webApi?.MapPost("/api/jobs", (CreateJobRequest req) =>
-    {
+    _webApi?.MapPost("/api/jobs", (CreateJobRequest req) => HandleJobStatusUpdate(req))
+      .WithName("PostApiJobs");
+  }
+
+  private IResult HandleJobStatusUpdate (CreateJobRequest req)
+  {
       // How get json data?
+      // A: The pre-built middleware handles it under the hood.
+      // The middleware would see the incoming application/json data type
+      // Then serialise the incoming JSON to the CreateJobRequest record type, handled by the compiler.
       Console.WriteLine("Got a POST request wow");
       Models.Job job = new()
       {
@@ -100,8 +88,6 @@ class JobsWebApi
         return Results.Created($"/api/jobs/{job.Id}", job); 
       }
       return Results.BadRequest("Failed to create new job.");
-    })
-    .WithName("PostApiJobs");
   }
 
   private static async void ParseMetadata(HttpContext context, RequestDelegate next)
